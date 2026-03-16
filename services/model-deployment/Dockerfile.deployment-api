@@ -1,0 +1,35 @@
+FROM python:3.9-slim
+
+# Install system dependencies including kubectl
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    curl \
+    && curl -LO "https://dl.k8s.io/release/$(curl -L -s https://dl.k8s.io/release/stable.txt)/bin/linux/amd64/kubectl" \
+    && install -o root -g root -m 0755 kubectl /usr/local/bin/kubectl \
+    && rm kubectl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Set working directory
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies
+RUN pip install --no-cache-dir -r requirements.txt
+
+# Copy application code
+COPY deployment_manager.py .
+COPY deployment_api.py .
+COPY model_loader.py .
+
+# Create non-root user
+RUN useradd -m -u 1000 deployuser && chown -R deployuser:deployuser /app
+USER deployuser
+
+# Expose port
+EXPOSE 8001
+
+# Run the deployment API
+CMD ["python", "deployment_api.py"]

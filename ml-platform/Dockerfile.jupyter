@@ -1,0 +1,32 @@
+FROM jupyter/scipy-notebook:latest
+
+USER root
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+USER jovyan
+
+# Install ML packages
+RUN pip install --no-cache-dir \
+    mlflow==2.8.1 \
+    scikit-learn==1.3.2 \
+    xgboost==2.0.2 \
+    torch==2.1.1 \
+    matplotlib==3.8.2 \
+    seaborn==0.13.0 \
+    plotly==5.17.0 \
+    joblib==1.3.2 \
+    psycopg2-binary \
+    boto3 \
+    jupyterlab-git
+
+# Enable JupyterLab extensions
+RUN jupyter labextension install @jupyterlab/git
+
+WORKDIR /home/jovyan
+
+EXPOSE 8888

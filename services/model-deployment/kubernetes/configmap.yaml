@@ -1,0 +1,94 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: model-inference-config
+  namespace: model-serving
+  labels:
+    app: model-inference
+    component: model-serving
+data:
+  # Application configuration
+  LOG_LEVEL: "INFO"
+  CACHE_SIZE: "10"
+  CACHE_TTL: "3600"
+  MAX_BATCH_SIZE: "100"
+  REQUEST_TIMEOUT: "30"
+  
+  # MLflow configuration
+  MLFLOW_TRACKING_URI: "http://mlflow.ml-platform.svc.cluster.local:5000"
+  MLFLOW_REGISTRY_URI: "http://mlflow.ml-platform.svc.cluster.local:5000"
+  
+  # Model configuration
+  DEFAULT_MODEL_STAGE: "Production"
+  MODEL_CACHE_DIR: "/tmp/models"
+  
+  # Health check configuration
+  HEALTH_CHECK_INTERVAL: "30"
+  STARTUP_TIMEOUT: "300"
+  
+  # Monitoring configuration
+  METRICS_ENABLED: "true"
+  METRICS_PORT: "9090"
+  
+  # API configuration
+  API_VERSION: "v1"
+  ENABLE_DOCS: "true"
+  CORS_ORIGINS: "*"
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: model-inference-secrets
+  namespace: model-serving
+  labels:
+    app: model-inference
+    component: model-serving
+type: Opaque
+data:
+  # Base64 encoded secrets
+  # Example: echo -n "your-secret" | base64
+  MLFLOW_TRACKING_USERNAME: ""
+  MLFLOW_TRACKING_PASSWORD: ""
+  AWS_ACCESS_KEY_ID: ""
+  AWS_SECRET_ACCESS_KEY: ""
+  DATABASE_PASSWORD: ""
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: model-inference-sa
+  namespace: model-serving
+  labels:
+    app: model-inference
+    component: model-serving
+automountServiceAccountToken: true
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: model-inference-role
+  namespace: model-serving
+rules:
+- apiGroups: [""]
+  resources: ["configmaps", "secrets"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: [""]
+  resources: ["pods"]
+  verbs: ["get", "list", "watch"]
+- apiGroups: ["apps"]
+  resources: ["deployments"]
+  verbs: ["get", "list", "watch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: model-inference-rolebinding
+  namespace: model-serving
+subjects:
+- kind: ServiceAccount
+  name: model-inference-sa
+  namespace: model-serving
+roleRef:
+  kind: Role
+  name: model-inference-role
+  apiGroup: rbac.authorization.k8s.io

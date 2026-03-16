@@ -1,0 +1,30 @@
+FROM python:3.9-slim
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    gcc \
+    g++ \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    mlflow==2.8.1 \
+    fastapi==0.104.1 \
+    uvicorn==0.24.0 \
+    scikit-learn==1.3.2 \
+    pandas==2.1.4 \
+    numpy==1.24.4 \
+    torch==2.1.1 \
+    xgboost==2.0.2 \
+    psycopg2-binary \
+    boto3
+
+# Create app directory
+WORKDIR /app
+
+# Copy model serving code
+COPY model-serving/ /app/
+
+EXPOSE 8001
+
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8001"]

@@ -1,0 +1,231 @@
+{
+  "dashboard": {
+    "id": null,
+    "title": "Business Metrics Dashboard",
+    "tags": ["ai-platform", "business", "kpi"],
+    "style": "dark",
+    "timezone": "browser",
+    "refresh": "1m",
+    "time": {
+      "from": "now-24h",
+      "to": "now"
+    },
+    "panels": [
+      {
+        "id": 1,
+        "title": "Active User Sessions",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(rate(user_sessions_total[1h]))",
+            "legendFormat": "Sessions/hour"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 50},
+                {"color": "green", "value": 100}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 0}
+      },
+      {
+        "id": 2,
+        "title": "Content Uploads",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(rate(content_uploads_total{status=\"success\"}[1h]))",
+            "legendFormat": "Uploads/hour"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 10},
+                {"color": "green", "value": 50}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 0}
+      },
+      {
+        "id": 3,
+        "title": "Search Requests",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(rate(search_requests_total[1h]))",
+            "legendFormat": "Searches/hour"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 100},
+                {"color": "green", "value": 500}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 0}
+      },
+      {
+        "id": 4,
+        "title": "Recommendation Requests",
+        "type": "stat",
+        "targets": [
+          {
+            "expr": "sum(rate(recommendation_requests_total[1h]))",
+            "legendFormat": "Recommendations/hour"
+          }
+        ],
+        "fieldConfig": {
+          "defaults": {
+            "color": {
+              "mode": "thresholds"
+            },
+            "thresholds": {
+              "steps": [
+                {"color": "red", "value": 0},
+                {"color": "yellow", "value": 200},
+                {"color": "green", "value": 1000}
+              ]
+            }
+          }
+        },
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 0}
+      },
+      {
+        "id": 5,
+        "title": "User Activity Over Time",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(user_sessions_total[5m])",
+            "legendFormat": "{{session_type}}"
+          }
+        ],
+        "yAxes": [
+          {"label": "Sessions/sec", "min": 0}
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8}
+      },
+      {
+        "id": 6,
+        "title": "Content Upload Trends",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(content_uploads_total[5m])",
+            "legendFormat": "{{content_type}} - {{status}}"
+          }
+        ],
+        "yAxes": [
+          {"label": "Uploads/sec", "min": 0}
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8}
+      },
+      {
+        "id": 7,
+        "title": "Recommendation Performance by Algorithm",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "recommendation_accuracy",
+            "legendFormat": "Accuracy"
+          },
+          {
+            "expr": "recommendation_click_through_rate",
+            "legendFormat": "CTR"
+          },
+          {
+            "expr": "recommendation_diversity_score",
+            "legendFormat": "Diversity"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 16}
+      },
+      {
+        "id": 8,
+        "title": "Search Performance",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "histogram_quantile(0.95, rate(search_duration_seconds_bucket[5m]))",
+            "legendFormat": "95th percentile - {{search_type}}"
+          },
+          {
+            "expr": "histogram_quantile(0.50, rate(search_duration_seconds_bucket[5m]))",
+            "legendFormat": "50th percentile - {{search_type}}"
+          }
+        ],
+        "yAxes": [
+          {"label": "Seconds", "min": 0}
+        ],
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 16}
+      },
+      {
+        "id": 9,
+        "title": "Content Upload Success Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(content_uploads_total{status=\"success\"}[5m]) / rate(content_uploads_total[5m])",
+            "legendFormat": "{{content_type}}"
+          }
+        ],
+        "yAxes": [
+          {"label": "Success Rate", "min": 0, "max": 1}
+        ],
+        "gridPos": {"h": 8, "w": 8, "x": 0, "y": 24}
+      },
+      {
+        "id": 10,
+        "title": "Event Processing Rate",
+        "type": "graph",
+        "targets": [
+          {
+            "expr": "rate(kafka_messages_consumed_total[5m])",
+            "legendFormat": "{{topic}} - {{consumer_group}}"
+          }
+        ],
+        "yAxes": [
+          {"label": "Messages/sec", "min": 0}
+        ],
+        "gridPos": {"h": 8, "w": 8, "x": 8, "y": 24}
+      },
+      {
+        "id": 11,
+        "title": "Top Search Queries",
+        "type": "table",
+        "targets": [
+          {
+            "expr": "topk(10, sum by (query) (rate(search_requests_total[1h])))",
+            "legendFormat": "{{query}}"
+          }
+        ],
+        "gridPos": {"h": 8, "w": 8, "x": 16, "y": 24}
+      }
+    ]
+  }
+}

@@ -1,0 +1,158 @@
+groups:
+  - name: service_health
+    rules:
+      - alert: ServiceDown
+        expr: service_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.service }} is down"
+          description: "Service {{ $labels.service }} has been down for more than 1 minute."
+
+      - alert: HighResponseTime
+        expr: service_response_time_seconds > 5
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time for {{ $labels.service }}"
+          description: "Service {{ $labels.service }} has response time of {{ $value }}s for more than 2 minutes."
+
+  - name: api_performance
+    rules:
+      - alert: HighAPILatency
+        expr: histogram_quantile(0.95, rate(api_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High API latency detected"
+          description: "95th percentile latency is {{ $value }}s for {{ $labels.service }}/{{ $labels.endpoint }}"
+
+      - alert: HighErrorRate
+        expr: rate(api_requests_total{status=~"5.."}[5m]) / rate(api_requests_total[5m]) > 0.05
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High error rate detected"
+          description: "Error rate is {{ $value | humanizePercentage }} for {{ $labels.service }}/{{ $labels.endpoint }}"
+
+  - name: model_performance
+    rules:
+      - alert: SlowModelInference
+        expr: histogram_quantile(0.95, rate(model_inference_duration_seconds_bucket[5m])) > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow model inference detected"
+          description: "95th percentile inference time is {{ $value }}s for model {{ $labels.model_name }}"
+
+      - alert: ModelPredictionErrors
+        expr: rate(model_predictions_total{status="error"}[5m]) / rate(model_predictions_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High model prediction error rate"
+          description: "Error rate is {{ $value | humanizePercentage }} for model {{ $labels.model_name }}"
+
+      - alert: LowCacheHitRate
+        expr: rate(model_cache_hits_total[5m]) / (rate(model_cache_hits_total[5m]) + rate(model_cache_misses_total[5m])) < 0.7
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low model cache hit rate"
+          description: "Cache hit rate is {{ $value | humanizePercentage }} for model {{ $labels.model_name }}"
+
+  - name: recommendation_quality
+    rules:
+      - alert: LowRecommendationAccuracy
+        expr: recommendation_accuracy < 0.6
+        for: 15m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low recommendation accuracy"
+          description: "Recommendation accuracy is {{ $value }} for algorithm {{ $labels.algorithm }}"
+
+      - alert: LowClickThroughRate
+        expr: recommendation_click_through_rate < 0.02
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low click-through rate"
+          description: "CTR is {{ $value | humanizePercentage }} for algorithm {{ $labels.algorithm }}"
+
+  - name: system_resources
+    rules:
+      - alert: HighCPUUsage
+        expr: cpu_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "CPU usage is {{ $value }}% on {{ $labels.service }}"
+
+      - alert: HighMemoryUsage
+        expr: (memory_usage_bytes / (1024^3)) > 8
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Memory usage is {{ $value }}GB on {{ $labels.service }}"
+
+      - alert: HighDiskUsage
+        expr: disk_usage_percent > 85
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High disk usage"
+          description: "Disk usage is {{ $value }}% on {{ $labels.mount_point }}"
+
+  - name: streaming_health
+    rules:
+      - alert: KafkaConsumerLag
+        expr: kafka_consumer_lag_sum > 1000
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Kafka consumer lag"
+          description: "Consumer lag is {{ $value }} messages for topic {{ $labels.topic }}"
+
+      - alert: SlowEventProcessing
+        expr: histogram_quantile(0.95, rate(event_processing_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Slow event processing"
+          description: "95th percentile processing time is {{ $value }}s for {{ $labels.event_type }}"
+
+  - name: business_metrics
+    rules:
+      - alert: LowUserActivity
+        expr: rate(user_sessions_total[1h]) < 10
+        for: 30m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low user activity"
+          description: "User session rate is {{ $value }} per hour"
+
+      - alert: ContentUploadFailures
+        expr: rate(content_uploads_total{status="error"}[5m]) / rate(content_uploads_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High content upload failure rate"
+          description: "Upload failure rate is {{ $value | humanizePercentage }}"

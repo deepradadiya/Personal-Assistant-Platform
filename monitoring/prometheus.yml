@@ -1,0 +1,101 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    cluster: 'ai-platform'
+    environment: 'production'
+
+rule_files:
+  - "alert_rules.yml"
+
+alerting:
+  alertmanagers:
+    - static_configs:
+        - targets:
+          - alertmanager:9093
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # Metrics Exporter
+  - job_name: 'metrics-exporter'
+    static_configs:
+      - targets: ['metrics-exporter:9090']
+    scrape_interval: 30s
+    metrics_path: /metrics
+
+  # API Gateway
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Recommendation Service
+  - job_name: 'recommendation-service'
+    static_configs:
+      - targets: ['recommendation-service:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Search Service
+  - job_name: 'search-service'
+    static_configs:
+      - targets: ['search-service:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Multimodal Service
+  - job_name: 'multimodal-service'
+    static_configs:
+      - targets: ['multimodal-service:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # LLM Service
+  - job_name: 'llm-service'
+    static_configs:
+      - targets: ['llm-service:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Model Deployment Service
+  - job_name: 'model-deployment'
+    static_configs:
+      - targets: ['model-inference:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Streaming Event Processor
+  - job_name: 'event-processor'
+    static_configs:
+      - targets: ['event-processor:8000']
+    metrics_path: /metrics
+    scrape_interval: 15s
+
+  # Kafka Exporter
+  - job_name: 'kafka-exporter'
+    static_configs:
+      - targets: ['kafka-exporter:9308']
+    scrape_interval: 30s
+
+  # PostgreSQL Exporter
+  - job_name: 'postgres-exporter'
+    static_configs:
+      - targets: ['postgres-exporter:9187']
+    scrape_interval: 30s
+
+  # Node Exporter (System Metrics)
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['node-exporter:9100']
+    scrape_interval: 30s
+
+  # cAdvisor (Container Metrics)
+  - job_name: 'cadvisor'
+    static_configs:
+      - targets: ['cadvisor:8080']
+    scrape_interval: 30s
